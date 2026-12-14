@@ -1,0 +1,24 @@
+# Salin ke ROOT folder BACKEND (sejajar dengan index.php hasil salinan).
+# Hasil: http://localhost/17_SERVER_MODULE/BACKEND/api/v1/... tanpa /public
+
+# Jangan biarkan file rahasia (.env, .git) bisa dibuka dari browser
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+    Options -MultiViews -Indexes
+    RewriteEngine On
+
+    # WAJIB: supaya header "Authorization: Bearer ..." sampai ke Laravel
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    # Gambar upload: /BACKEND/storage/posts/x.jpg -> public/storage/posts/x.jpg
+    RewriteRule ^storage/(.*)$ public/storage/$1 [L]
+
+    # Selain file/folder yang ada, semua masuk ke index.php
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^ index.php [L]
+</IfModule>
